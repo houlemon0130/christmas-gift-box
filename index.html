@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#131C18">
+<title>冬日八音盒 · Merry Christmas</title>
+<style>
+:root{
+  --bg-velvet:#131C18;--surface-paper:#F6EFE2;--ink-primary:#2A211B;--ink-light:#F2E9DA;
+  --brass:#C9A45C;--shine:#E8CE8E;--wax-crimson:#9B2226;
+  --serif:Baskerville,"Times New Roman","Songti SC",SimSun,serif;
+  --script:"Snell Roundhand","Apple Chancery","Segoe Script",Baskerville,Georgia,serif;
+  --mono:ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg-velvet);color:var(--ink-light);font:15px system-ui,"PingFang SC",sans-serif}
+button,select,input,textarea{font:inherit;color:inherit;min-width:44px;min-height:44px}
+button,select{cursor:pointer}
+button{border:0;background:none;padding:0}
+button{transition:filter .2s,color .2s,transform .3s}
+button:hover{color:var(--shine);filter:brightness(1.12)}
+:focus-visible{outline:2px solid #E8CE8E;outline-offset:3px}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.symbols{position:absolute;width:0;height:0}
+#velvet{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:radial-gradient(ellipse at 40% 42%,#1F3028,transparent 74%)}
+main{display:grid;grid-template-rows:88px 1fr 112px;height:100svh;min-height:650px;max-width:1720px;margin:auto}
+header,nav,header button,h1,.controls,.controls button,.track,.caption,.greeting{display:flex;align-items:center;justify-content:center}
+header{justify-content:space-between;padding:0 4.2%;font-size:14px}
+h1{font:600 20px var(--serif);letter-spacing:.16em;gap:12px;margin:0}
+h1 svg{width:36px;height:36px;color:var(--shine);stroke-width:1.1}
+nav{gap:clamp(14px,2.5vw,42px)}
+header button{gap:9px}
+header button svg,.controls svg{color:var(--shine)}
+#mute{border:1px solid #c9a45c66;border-radius:50%}
+#mute[aria-pressed=true] .waves,#mute[aria-pressed=false] .cross{display:none}
+.stage{display:grid;grid-template-columns:60% 40%;min-height:0;margin:0 5% 0 2%}
+.instrument{position:relative;display:grid;place-items:center;min-height:0}
+#globe{width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:none}
+#globe:active{cursor:grabbing}
+#key{position:absolute;transform:translate(-50%,-50%);border-radius:40%}
+.scene{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(36px,7svh,96px);padding-bottom:2vh}
+.title{text-align:center;color:var(--shine);position:relative}
+.english{font:italic min(7.5vw,11svh,128px)/.88 var(--script);letter-spacing:-.03em;transform:rotate(-6deg);background:linear-gradient(115deg,#be9451 5%,#ffeabb 36%,#dfbc74 63%,#f4e2b4);background-clip:text;color:transparent;padding:.14em .28em .23em .12em;filter:drop-shadow(0 4px 8px #0b120e)}
+.english span{display:block;margin-left:-.35em}
+.title:before,.title:after{content:"✧";position:absolute;font:30px var(--serif);top:3%;right:10%;text-shadow:0 0 14px #eeaf44}
+.title:after{left:5%;right:auto;top:38%;font-size:20px}
+.greeting{font:18px var(--serif);letter-spacing:.45em;gap:16px;margin-left:.45em}
+.greeting:before,.greeting:after{content:"";width:52px;height:1px;background:linear-gradient(90deg,transparent,var(--brass))}
+.greeting:after{transform:rotate(180deg)}
+#envelope{position:relative;width:min(24vw,37svh,420px);perspective:800px;user-select:none;-webkit-touch-callout:none}
+.mail{position:relative;display:block;aspect-ratio:1.75;transform:rotate(-9deg);transition:transform .4s;filter:drop-shadow(0 18px 13px #050906a8)}
+#envelope:hover .mail{transform:rotate(-6deg) translateY(-5px)}
+.paper,.flap,.pocket,.note,dialog{background-color:var(--surface-paper);background-image:var(--grain),linear-gradient(120deg,#fff8ea,#eadac0 85%,#f7edd7)}
+.paper,.pocket,.flap,.note,.lid{position:absolute;inset:0;border-radius:3px}
+.paper{box-shadow:0 2px #baa37b,0 4px #dbc8a9}
+.paper:after,.note:after{content:"";position:absolute;inset:4%;border:1px solid #ba924e}
+.note{inset:6%;transition:transform .6s}
+.pocket{clip-path:polygon(0 0,50% 50%,100% 0,100% 100%,0 100%)}
+.pocket:before{content:"";position:absolute;inset:0;background:linear-gradient(149deg,transparent 49.5%,#96744565 50%,transparent 50.6%),linear-gradient(-149deg,transparent 49.5%,#9f85566b 50%,transparent 50.6%)}
+.pocket:after{content:"";position:absolute;inset:5% 3%;border:1px solid #bf9a5d}
+.lid{transform-origin:top;transition:transform .55s;filter:drop-shadow(0 3px 3px #64451f77)}
+.flap{clip-path:polygon(0 0,100% 0,100% 4%,52% 60%,48% 60%,0 4%);background-image:var(--grain),linear-gradient(#fff8ec,#e8dac1)}
+.flap svg{width:100%;height:100%;stroke:#be954e;stroke-width:.45}
+#seal{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:28%;aspect-ratio:1;filter:drop-shadow(2px 4px 3px #45211391)}
+#sprig{position:absolute;width:34%;left:3%;bottom:4%;transform:rotate(-10deg)}
+.caption{color:#e0ceb0;font:15px var(--serif);letter-spacing:.11em;margin-top:clamp(23px,3.7vh,48px);gap:8px}
+.caption svg{width:16px;height:16px;color:var(--brass)}
+.opening .lid{transform:rotateX(180deg);z-index:-1}
+.opening .note{transform:translateY(-56%)}
+.opening #seal{opacity:0;transition:opacity .2s}
+footer{display:flex;justify-content:center;align-items:flex-start;padding-top:13px}
+.controls{gap:19px;max-width:96%;height:68px;padding:0 25px 0 9px;border-radius:42px;background:linear-gradient(#33463a,#17271f 48%,#112119) padding-box,linear-gradient(105deg,#84612b,#efd699,#89672e,#dec285,#93723e) border-box;border:1.5px solid transparent;box-shadow:0 16px 34px #060c08a3,inset 0 0 0 3px #18271e,inset 0 0 0 4px #edd19230}
+.controls button,.track{gap:10px;position:relative}
+#wind{color:#35230e;font-weight:600;min-height:48px;padding:0 22px;border-radius:28px;background:linear-gradient(165deg,#fff0c0,#c79950 62%,#edce88);box-shadow:inset 0 0 0 2px #ffeda080,0 3px 8px #0908036e;user-select:none;-webkit-touch-callout:none}
+#wind svg{color:inherit;width:24px;height:24px}
+#wind:active{transform:translateY(2px)}
+.charge{display:flex;gap:8px;align-items:center;font:13px var(--mono);color:var(--shine)}
+.meter{height:10px;width:63px;background:repeating-linear-gradient(90deg,#897958 0 4px,transparent 4px 7px);mask:repeating-linear-gradient(90deg,black 0 4px,transparent 4px 7px)}
+#level{height:100%;background:#ffe4a2;width:0}
+#amount{min-width:4ch;text-align:right}
+.track{height:44px;padding:0 21px}
+.track:before,.track:after{content:"";position:absolute;left:0;height:23px;width:1px;background:#c9a45c66}
+.track:after{left:auto;right:0}
+.track select{position:absolute;inset:0;opacity:0;width:100%}
+.track:focus-within{outline:2px solid var(--shine)}
+#song{font:17px var(--serif);max-width:220px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.track svg:last-child{width:14px}
+dialog{color-scheme:light;background-color:var(--surface-paper);color:var(--ink-primary);border:0;padding:0;box-shadow:0 20px 95px #0007;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(13,19,16,.74)}
+body:has(dialog[open]){overflow:hidden}
+dialog button:hover{color:var(--wax-crimson)}
+.close{position:absolute;top:12px;right:12px;font:28px var(--serif);z-index:1}
+#drawer{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(430px,100vw);max-width:100%;padding:36px 30px}
+#drawer[open]{animation:slide .4s ease-out}
+@keyframes slide{from{transform:translateX(100%)}}
+h2{font:600 26px var(--serif);margin:0 0 24px}
+label{display:grid;gap:6px;font-size:14px}
+form{display:grid;gap:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+input,textarea,form select{border:1px solid #97743770;border-radius:6px;background:#fffcf55e;width:100%;padding:10px;font-size:16px}
+textarea{resize:vertical;line-height:1.65}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.presets button{flex:auto;font-size:13px;padding:0 5px;border:1px solid #ba985a;border-radius:6px}
+.primary{background:#203c2e;color:#fff1cf;padding:0 18px;border-radius:7px}
+.primary:hover{color:#ffe3a1}
+#status{font-size:14px;overflow-wrap:anywhere;line-height:1.6}
+#letter{width:min(536px,94vw);max-width:94vw;max-height:92dvh;border-radius:3px;padding:42px 44px 28px;font-family:var(--serif);outline:1px solid #b89758;outline-offset:-11px;overflow-wrap:anywhere}
+#letter[open]{animation:read .54s ease-out}
+@keyframes read{from{opacity:0;transform:translate(12vw,25vh) rotate(-9deg) scale(.52)}}
+#letter h2{margin:20px 0 14px}
+#message{font-size:18px;line-height:1.85;white-space:pre-wrap;margin:0}
+.signature{text-align:right;font-size:19px;margin:12px 0 24px}
+.date{display:block;font:12px var(--mono);color:#85542c;letter-spacing:.1em;margin-top:10px}
+.ticket{border-top:2px dashed #ae8e57;text-align:center;position:relative;padding-top:18px}
+.ticket:before,.ticket:after{content:"";position:absolute;top:-7px;width:12px;height:12px;background:#aa884b;transform:rotate(45deg);left:0}
+.ticket:after{left:auto;right:0}
+h3{margin:0 0 16px;letter-spacing:.16em;color:#7b4922}
+.prize{position:relative;min-height:142px;padding:22px 14px 52px;display:grid;align-content:center;gap:8px;border:1px solid #ae8e57;border-radius:6px}
+#voucherTitle{font-size:23px}
+#foil{position:absolute;inset:0;width:100%;height:100%;border-radius:5px;touch-action:none;cursor:crosshair;transition:opacity .55s}
+.stamp{position:absolute;right:10px;bottom:13px;color:var(--wax-crimson);border:3px double;padding:4px 8px;font:bold italic 14px var(--serif);opacity:0;transform:rotate(-8deg) scale(1.7)}
+.redeemed .stamp{opacity:.92;transform:rotate(-8deg);transition:.42s .16s}
+.redeemed #foil{opacity:0;pointer-events:none}
+#reveal{margin-top:6px;text-decoration:underline;text-underline-offset:5px}
+#dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(max-width:900px){
+  .stage{margin:0 3% 0 0}
+  .controls{gap:12px}
+  .track{padding:0 14px}
+  #song{max-width:152px}
+  #envelope{width:29vw}
+}
+@media(max-width:700px){
+  main{grid-template-rows:62px 1fr 82px;min-height:640px}
+  header{padding:0 12px;font-size:12px}
+  h1{font-size:15px;gap:6px;letter-spacing:.06em}
+  h1 svg{width:27px;height:27px}
+  nav{gap:11px}
+  header button:not(#mute) svg{display:none}
+  #mute{border:0}
+  .stage{display:grid;grid-template-columns:1fr;grid-template-rows:min(54svh,calc(100% - 148px),112vw) 1fr;margin:0}
+  .instrument{max-height:54vh}
+  .scene{flex-direction:row;gap:4vw;padding:0 0 8px}
+  .english{font-size:min(9.7vw,6.6svh)}
+  .title:before{font-size:16px}
+  .title:after{font-size:13px}
+  .greeting{font-size:13px;gap:6px;letter-spacing:.25em}
+  .greeting:before,.greeting:after{width:19px}
+  #envelope{width:min(41vw,27svh)}
+  .caption{font-size:12px;letter-spacing:0;margin-top:16px;gap:4px}
+  .caption svg{display:none}
+  footer{padding-top:3px}
+  .controls{width:95%;padding:0 12px 0 6px;gap:8px;height:60px;font-size:13px;max-width:485px}
+  .controls button,.track{gap:4px;white-space:nowrap}
+  .controls svg,#wind svg{width:18px}
+  #wind{padding:0 11px;min-height:44px}
+  .meter{display:none}
+  .charge{font-size:11px}
+  .track{padding:0 8px;flex:1;min-width:44px}
+  #song{font-size:14px}
+  .track svg:first-child{display:none}
+  #drawer{width:100vw;height:auto;max-height:92dvh;margin:auto 0 0;padding:24px 18px;border-radius:16px 16px 0 0}
+  @keyframes slide{from{transform:translateY(100%)}}
+  #letter{padding:26px 25px 16px}
+  #letter h2{font-size:22px}
+  #message{font-size:16px}
+}
+@media(max-width:365px){
+  nav{gap:6px}h1 svg{display:none}
+  .controls{gap:5px}#wind{padding:0 8px}
+  .caption{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true">
+  <defs>
+    <path id="ray" d="M12 12V1m-3 3 3 3 3-3M10 2l2 2 2-2"/>
+    <g id="flake"><use href="#ray"/><use href="#ray" transform="rotate(60 12 12)"/><use href="#ray" transform="rotate(120 12 12)"/><use href="#ray" transform="rotate(180 12 12)"/><use href="#ray" transform="rotate(240 12 12)"/><use href="#ray" transform="rotate(300 12 12)"/></g>
+    <path id="keyIcon" d="M11 14l-8 8m3-3-2-2m5-1-2-2m7.1-4.1c-5.3.6-5.8-7.6-.8-7.6 2.2 0 3.9 1.8 3.8 4 4.8-.9 6.3 6.2 1.5 7.5-2.4.6-4.6-1.2-4.5-3.9ZM10 11l3 3"/>
+  </defs>
+</svg>
+<canvas id="velvet" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <h1><svg viewBox="0 0 24 24"><use href="#flake"/></svg>冬日八音盒</h1>
+    <nav aria-label="礼物工具">
+      <button id="mute" aria-label="静音" aria-pressed="false" title="静音"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="waves" d="M15.5 8.5q3 3.5 0 7M18.5 5q6 7 0 14"/><path class="cross" d="m16 9 6 6m0-6-6 6"/></svg></button>
+      <button id="customize"><svg viewBox="0 0 24 24"><path d="m4 16 13-13q1-1 3 1t1 3L8 20l-5 1Zm11-11 4 4M3 21h18"/></svg>定制这份礼物</button>
+      <button id="export"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出纪念卡</button>
+    </nav>
+  </header>
+  <section class="stage" aria-label="圣诞礼盒">
+    <div class="instrument">
+      <canvas id="globe" tabindex="0" role="img" aria-label="水晶八音盒，拖动或用左右键旋转，快速横甩摇雪，空格上发条" aria-keyshortcuts="ArrowLeft ArrowRight Space"></canvas>
+      <button id="key" aria-label="转动黄铜钥匙上发条" title="轻触或长按上发条"></button>
+    </div>
+    <div class="scene">
+      <div class="title"><div class="english" lang="en"><span>Merry</span>Christmas</div><div class="greeting">圣诞快乐</div></div>
+      <button id="envelope" aria-label="轻触或长按撕开火漆">
+        <span class="mail">
+          <span class="paper"></span><span class="note"></span><span class="pocket"></span>
+          <span class="lid"><span class="flap"><svg viewBox="0 0 100 57" preserveAspectRatio="none"><path d="M3 2.8H97L50 32Z"/></svg></span></span>
+          <canvas id="sprig" width="320" height="210"></canvas>
+          <canvas id="seal" width="300" height="300"></canvas>
+        </span>
+        <span class="caption"><svg viewBox="0 0 24 24"><path d="M12 1Q11 11 2 12q9 1 10 11 1-10 10-11Q13 11 12 1Z"/></svg>轻触或长按撕开火漆</span>
+      </button>
+    </div>
+  </section>
+  <footer>
+    <div class="controls" role="group" aria-label="八音盒控制">
+      <button id="wind" title="轻触增加 25%，长按连续上发条"><svg viewBox="0 0 24 24"><use href="#keyIcon"/></svg>上发条</button>
+      <div class="charge"><div class="meter"><div id="level"></div></div><output id="amount" aria-label="发条余量">0%</output></div>
+      <div class="track">
+        <svg viewBox="0 0 24 24"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></svg>
+        <span id="song"></span><select id="track" aria-label="选择圣诞曲目"></select>
+        <svg viewBox="0 0 20 20"><path d="m4 8 6 6 6-6"/></svg>
+      </div>
+      <button id="shake"><svg viewBox="0 0 24 24"><use href="#flake"/></svg>摇雪</button>
+    </div>
+  </footer>
+</main>
+<dialog id="drawer" aria-labelledby="editTitle">
+  <button class="close" aria-label="关闭定制">×</button><h2 id="editTitle">定制这份礼物</h2>
+  <form id="editor">
+    <div class="pair"><label>收礼人<input name="to" maxlength="18"></label><label>落款<input name="from" maxlength="18"></label></div>
+    <label>圣诞寄语<textarea name="msg" rows="4" maxlength="160"></textarea></label>
+    <label>专属圣诞礼券<input name="voucher" maxlength="28"></label>
+    <div class="presets"><button type="button">周末大餐</button><button type="button">愿望免死金牌</button><button type="button">定制惊喜</button></div>
+    <label>兑现暗号<input name="code" maxlength="18"></label>
+    <label>八音盒曲目<select name="track"></select></label>
+    <button class="primary">复制专属分享链接</button>
+  </form>
+  <p id="status" role="status"></p>
+</dialog>
+<dialog id="letter" aria-labelledby="salute">
+  <button class="close" aria-label="收起信笺">×</button>
+  <h2 id="salute"></h2><p id="message"></p>
+  <div class="signature">— <span id="sender"></span><time class="date"></time></div>
+  <div class="ticket">
+    <h3>专属圣诞礼券</h3>
+    <div class="prize">
+      <div id="secret" aria-hidden="true"><strong id="voucherTitle"></strong><div id="passcode"></div><span class="stamp">已兑现 · REDEEMED</span></div>
+      <canvas id="foil" aria-hidden="true"></canvas>
+    </div>
+    <button id="reveal">点击揭晓礼券</button>
+    <canvas id="dust" aria-hidden="true"></canvas>
+  </div>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const tau = Math.PI*2, {sin,cos,abs,exp,sqrt,min,max,round,random} = Math;
+const clamp = (n,a,b) => min(b,max(a,n));
+const date = new Date().getFullYear() + ' · 12 · 25';
+const tracks = ['平安夜 · Silent Night','We Wish You a Merry Christmas','Jingle Bells'];
+
+// GiftState — only the six gift fields travel in the fragment.
+const GiftState = (() => {
+  const defaults = {
+    to:'康康', from:'柯柯', msg:'愿你在每一个落雪的夜晚，都有热气腾腾的晚餐、柔软的拥抱，和一个愿意陪你慢慢走回家的人。\n圣诞快乐，愿我们明年也一起看雪。',
+    voucher:'双人周末大餐', code:'热红酒', track:0
+  };
+  const editor=$('editor'), fields=editor.elements, drawer=$('drawer');
+  for(const select of [$('track'),fields.track]) tracks.forEach((name,i)=>select.add(new Option(name,i)));
+  function load(){
+    try{
+      const encoded=location.hash.match(/^#gift=([\w-]{1,4096})$/)[1].replaceAll('-','+').replaceAll('_','/');
+      const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))));
+      if(Object.keys(defaults).every(k=>k==='track' ? [0,1,2].includes(data[k]) :
+        typeof data[k]==='string' && data[k].trim() && data[k].length<=fields[k].maxLength)) return data;
+    }catch{}
+    return {...defaults};
+  }
+  let gift=load();
+  function render(){
+    $('track').value=fields.track.value=gift.track;
+    $('song').textContent=tracks[gift.track];
+    $('salute').textContent='亲爱的 '+gift.to+'，';
+    $('sender').textContent=gift.from;
+    $('message').textContent=gift.msg;
+    $('voucherTitle').textContent=gift.voucher;
+    $('passcode').textContent='暗号：'+gift.code;
+    document.querySelector('.date').textContent=date;
+  }
+  function populate(){
+    for(const k of Object.keys(defaults)) fields[k].value=gift[k];
+    render();
+  }
+  function update(){
+    const old=gift;
+    gift=Object.fromEntries(Object.keys(defaults).map(k=>[k,k==='track'?Number(fields[k].value):fields[k].value.trim()||defaults[k]]));
+    const bytes=new TextEncoder().encode(JSON.stringify(gift));
+    const hash=btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+    history.replaceState(null,'','#gift='+hash);
+    if(old.track!==gift.track) MusicBoxAudio.restart();
+    if(['to','from','msg','code','voucher'].some(k=>old[k]!==gift[k])) WaxLetter.reset();
+    $('status').textContent='已更新分享链接。留空的内容会使用默认祝福。';
+    render();
+    SnowGlobe3D.refresh();
+  }
+  populate();
+  window.addEventListener('hashchange',()=>{
+    gift=load();populate();MusicBoxAudio.restart();WaxLetter.reset();SnowGlobe3D.refresh();
+  });
+  $('track').onchange=()=>{fields.track.value=$('track').value;update()};
+  $('customize').onclick=()=>{
+    populate();
+    $('status').textContent='名字、寄语和暗号都会包含在链接中。';
+    drawer.showModal();
+  };
+  editor.oninput=update;
+  document.querySelectorAll('.presets button').forEach((button,i)=>button.onclick=()=>{
+    fields.voucher.value=['双人周末大餐','愿望免死金牌','一次定制惊喜'][i];
+    fields.code.value=['热红酒','圣诞星','松果小精灵'][i];update();
+  });
+  editor.onsubmit=async e=>{
+    e.preventDefault();update();
+    try{
+      await navigator.clipboard.writeText(location.href);
+      $('status').textContent=location.protocol==='file:'?'已复制本地链接，需在相同文件路径打开。跨设备分享请先托管此网页。':'专属分享链接已复制，打开即可收到这份礼物。';
+    }catch{
+      $('status').textContent='浏览器未允许复制，请手动复制下方链接。';
+      const link=document.createElement('input');link.readOnly=true;link.value=location.href;
+      $('status').append(link);link.select();
+    }
+  };
+  for(const dialog of document.querySelectorAll('dialog')){
+    dialog.querySelector('.close').onclick=()=>dialog.close();
+    dialog.onclick=e=>{
+      const r=dialog.getBoundingClientRect();
+      if(e.target===dialog && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close();
+    };
+  }
+  return {get value(){return gift}};
+})();
+
+// MusicBoxAudio — uppercase starts at C4, lowercase at C5, X is F sharp.
+// Durations are eighth notes in 6/8 and 3/4, quarter notes in 4/4.
+const MusicBoxAudio=(()=>{
+  const holy='A2 A c3 B2 A G2 A G2 E6';
+  const wish='D2 G2 G A G X E2 E2 E2 A2 A B A G X2 D2 D2 B2 B c B A G2 E2 D D E2 A2 X2 G4';
+  const bells='e e e2 e e e2 e g c d e4 f f f f f e e e';
+  const scores=[
+    [3.4,'G2 A G2 E6 G2 A G2 E6 d4 d2 B6 c4 c2 G6 '+holy+' '+holy+' d4 d2 f2 d B2 c6 e6 c2 G E2 G2 F D2 C12'],
+    [3.6,wish+' D2 G2 G2 G2 X4 X2 G2 X2 E2 D4 A2 B2 A2 G2 d2 D2 D D E2 A2 X2 G4'],
+    [2.1,'G e d c G3 G G e d c A4 A f e d B4 g g f d e4 G e d c G4 G e d c A4 A f e d g g g g a g f d c2 g2 '+bells+' e d d e d2 g2 '+bells+' g g f d c4']
+  ].map(([rate,notes])=>({rate,notes:notes.split(' ').map(n=>[n[0],Number(n.slice(1)||1)])}));
+  const pitches='CDEFXGABcdefga', semitones=[0,2,4,5,6,7,9,11,12,14,16,17,19,21];
+  let ctx,master,echo,index=0,until=0,last=0,muted=false;
+  function unlock(){
+    if(!ctx){
+      if(!window.AudioContext)return;
+      ctx=new AudioContext();
+      master=ctx.createGain();master.gain.value=muted?0:.55;master.connect(ctx.destination);
+      echo=ctx.createDelay();echo.delayTime.value=.19;
+      const wet=ctx.createGain();wet.gain.value=.14;echo.connect(wet).connect(master);wet.connect(echo);
+      last=ctx.currentTime;
+    }
+    if(ctx.state==='suspended')ctx.resume();
+  }
+  for(const event of ['pointerdown','keydown','click']) window.addEventListener(event,unlock,{capture:true});
+  $('mute').onclick=()=>{
+    muted=!muted;if(ctx && master)master.gain.setTargetAtTime(muted?0:.55,ctx.currentTime,.012);
+    $('mute').setAttribute('aria-pressed',muted);$('mute').title=muted?'取消静音':'静音';
+  };
+  function tone(freq,amp,duration,offset=0){
+    if(!ctx)return;
+    const t=ctx.currentTime+offset,osc=ctx.createOscillator(),g=ctx.createGain();
+    osc.frequency.value=freq;
+    g.gain.setValueAtTime(.00001,t);g.gain.linearRampToValueAtTime(amp,t+.002);
+    g.gain.exponentialRampToValueAtTime(.00001,t+duration);
+    osc.connect(g);g.connect(master);g.connect(echo);osc.start(t);osc.stop(t+duration);
+  }
+  function noise(freq,duration,vol,offset=0){
+    if(!ctx)return;
+    const t=ctx.currentTime+offset,buf=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate);
+    const data=buf.getChannelData(0);
+    for(let i=0;i<data.length;i++)data[i]=random()*2-1;
+    const src=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain();
+    src.buffer=buf;bp.type='bandpass';bp.frequency.value=freq;bp.Q.value=1.3;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);
+    src.connect(bp).connect(g).connect(master);src.start(t);
+  }
+  function tick(speed){
+    if(!ctx)return;
+    const now=ctx.currentTime,elapsed=min(.15,now-last);last=now;
+    if(!speed)return;
+    const score=scores[GiftState.value.track];
+    until-=elapsed*speed*score.rate;
+    if(until>0)return;
+    const [name,beats]=score.notes[index],i=pitches.indexOf(name);
+    if(i<0)return;
+    const freq=261.625565*2**(semitones[i]/12);
+    tone(freq,.28,1.4);tone(freq*2.76,.078,.54);tone(freq*5.4,.036,.085);
+    SnowGlobe3D.pluck(i);
+    until+=beats;index=(index+1)%score.notes.length;
+    if(!index)until+=score.rate*.9;
+  }
+  return {
+    tick,restart(){index=0;until=0},
+    click(){if(!ctx)return;noise(2400,.018,.82);tone(880,.13,.062)},
+    shake(){if(!ctx)return;[1318,1760,2093,2637].forEach((f,i)=>tone(f,.083,.86,i*.063))},
+    crack(){if(!ctx)return;noise(1120,.095,.85);for(let i=1;i<6;i++)noise(3200,.033,.5,i*.026)},
+    paper(){if(!ctx)return;noise(1650,.44,.28);noise(930,.55,.21,.22)},
+    sparkle(){if(!ctx)return;[523,659,784,988,1047,1568].forEach((f,i)=>tone(f,.14,1.55,i*.074))}
+  };
+})();
+const grain=document.createElement('canvas');
+grain.width=grain.height=160;
+const paper=grain.getContext('2d');
+for(let i=0;i<14000;i++){
+  paper.fillStyle=random()<.5?'#49251012':'#ffffff29';
+  paper.fillRect(random()*160,random()*160,random()*3,.7);
+}
+document.documentElement.style.setProperty('--grain','url('+grain.toDataURL()+')');
+function gradient(g,...colors){
+  colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));
+  return g;
+}
+function oval(c,x,y,w,h,color,rotation=0){
+  c.beginPath();c.ellipse(x,y,w,h,rotation,0,tau);c.fillStyle=color;c.fill();
+}
+function glow(c,x,y,r,color){
+  oval(c,x,y,r,r,gradient(c.createRadialGradient(x,y,0,x,y,r),color,'transparent'));
+}
+function velvet(c,w,h){
+  c.fillStyle=gradient(c.createRadialGradient(w*.44,h*.4,0,w*.46,h*.44,w*.88),'#324c40','#182b23','#0b130f');
+  c.fillRect(0,0,w,h);
+  c.save();c.globalAlpha=.26;c.fillStyle=c.createPattern(grain,'repeat');c.fillRect(0,0,w,h);c.restore();
+  for(let i=0;i<w*h/3200;i++){
+    const x=random()*w,y=random()*h,r=random()**4*2+.35;
+    oval(c,x,y,r,r,'#fed48665');
+    if(r>2)glow(c,x,y,14,'#ffce7155');
+  }
+}
+
+const SnowGlobe3D=(()=>{
+  const canvas=$('globe'),ctx=canvas.getContext('2d'),key=$('key');
+  let yaw=0,pitch=.095,vx=0,vy=0,drag,charge=0,held=0,turn=0,clock=0;
+  let storm=-Infinity,last=performance.now(),scale,cx,cy,dirty=true;
+  const notes=Array(14).fill(-1);
+  const snow=Array.from({length:160},()=>({
+    a:random()*tau,r:sqrt(random())*202,y:random()*374-208,size:.65+random()**2*2.5
+  }));
+  function project(a,r,y){
+    const z=r*cos(a+yaw),depth=z*cos(pitch)-y*sin(pitch),k=950/(950-depth);
+    return [r*sin(a+yaw)*k,(y*cos(pitch)+z*sin(pitch))*k,depth,k];
+  }
+  function forest(c){
+    const queue=[];
+    function add(point,paint){queue.push([point[2],paint])}
+    oval(c,0,153,147,35,gradient(c.createLinearGradient(0,119,0,190),'#819b92','#fffbee','#adc3bd'));
+    c.fillStyle='#533220';c.fillRect(-12,92,24,65);
+    for(let j=0;j<5;j++){
+      const radius=123-j*18,y=117-j*45;
+      for(let i=0;i<56;i++){
+        const a=i*tau/56+j*.4,b=a+tau/56;
+        const p=project(a,radius,y+5*sin(i*2.7)),q=project(b,radius,y+5*sin((i+1)*2.7));
+        const top=project(a,0,y-104),tip=project(a+.055,radius+6,y+9+5*cos(i*5));
+        // Sort the triangular branch by its centroid, not its outermost tip.
+        add([0,0,(p[2]+q[2]+top[2])/3],()=>{
+          const shade=gradient(c.createLinearGradient(0,top[1],0,p[1]+12),'#102c21','#1B3B2B',i%3?'#2F5D44':'#46765a');
+          c.fillStyle=shade;c.beginPath();c.moveTo(...top);c.lineTo(p[0]-1,p[1]);c.lineTo(...tip);
+          c.lineTo(q[0]+1,q[1]);c.closePath();c.fill();c.strokeStyle='#193b2a88';c.lineWidth=.65;c.stroke();
+          for(let n=1;n<9;n++){
+            const t=.55+.45*abs(sin(i*54+n*32));
+            oval(c,top[0]+(tip[0]-top[0])*t+3*sin(n),top[1]+(tip[1]-top[1])*t,1.2,.85,'#eaf7e2a1');
+          }
+          oval(c,tip[0],tip[1],2.2,1.2,'#f5fff0bd');
+        });
+      }
+    }
+    for(let i=0;i<122;i++){
+      const a=i*.292,y=119-i*1.94,r=126-i*.77,p=project(a,r,y),q=project(a+.292,r-.77,y-1.94);
+      add([0,0,p[2]+(cos(a+yaw)>0?18:-18)],()=>{
+        c.strokeStyle='#e5b956';c.lineWidth=1;c.beginPath();c.moveTo(...p);c.lineTo(...q);c.stroke();
+        if(i%2)return;
+        glow(c,p[0],p[1],19+6*sin(clock*2+i),'#ffb324eb');
+        oval(c,p[0],p[1],3.6,3.6,'#fff6c5');
+        if(i%8===0){
+          const x=p[0],h=p[1]+10;
+          oval(c,x,h,6,7,gradient(c.createRadialGradient(x-2,h-3,0,x,h,7),'#ffe9ba','#b62920','#530e0c'));
+        }
+      });
+    }
+    for(const s of snow){
+      const p=project(s.a,s.r*sqrt(max(0,1-(s.y/215)**2)),s.y);
+      add(p,()=>oval(c,p[0],p[1],s.size*p[3],s.size*p[3],p[2]>0?'#fffef5e8':'#e3f5ed89'));
+    }
+    queue.sort((a,b)=>a[0]-b[0]).forEach(item=>item[1]());
+    const [,sy]=project(0,0,-158);
+    glow(c,0,sy,61,'#ffba43aa');
+    c.save();c.translate(0,sy);c.rotate(.09*sin(yaw));
+    for(let i=0;i<16;i++){
+      c.rotate(tau/16);c.beginPath();c.moveTo(0,0);
+      c.lineTo(0,-(i%2?12:i%4?25:35));
+      const r=i%2?(i%4===1?25:35):12;
+      c.lineTo(r*sin(tau/16),-r*cos(tau/16));c.closePath();
+      c.fillStyle=['#fff6ba','#c78024','#ffe892','#f1af41'][i%4];c.fill();
+    }
+    c.restore();
+  }
+  function base(c){
+    const brass=gradient(c.createLinearGradient(-178,0,178,0),'#6e4019','#ffedab','#b47c36','#f2cf81','#fff0b1','#ba8139','#633918');
+    const wood=gradient(c.createLinearGradient(-170,0,170,0),'#210e08','#72351d','#3c190e','#914a27','#592411','#281109');
+    function band(y,h,r,color){
+      c.beginPath();c.ellipse(0,y,r,22,0,0,Math.PI);
+      c.lineTo(-r,y+h);c.ellipse(0,y+h,r,22,0,Math.PI,0,true);c.closePath();
+      c.fillStyle=color;c.fill();c.strokeStyle='#31160e';c.lineWidth=1;c.stroke();
+    }
+    band(158,145,166,wood);
+    for(let i=0;i<105;i++){
+      c.beginPath();c.ellipse(0,165+i*1.3,166,21+2*sin(i),0,0,Math.PI);
+      c.strokeStyle=i%3?'#ffac531c':'#1a0c0844';c.stroke();
+    }
+    for(const y of [155,169,286,300,310])band(y,8,y===169||y===286?169:179,brass);
+    c.save();c.translate(0,226);
+    c.beginPath();c.roundRect(-133,-29,266,58,23);c.fillStyle='#100f0b';c.fill();
+    c.strokeStyle=brass;c.lineWidth=4;c.stroke();c.clip();
+    for(const x of [-99,99]){
+      c.save();c.translate(x,0);c.rotate(turn*(x<0?1:-1));
+      c.strokeStyle=brass;c.lineWidth=5;
+      for(let i=0;i<16;i++){
+        c.rotate(tau/16);c.fillStyle='#ca994b';c.fillRect(-2,-25,4,7);
+        if(i%4===0)c.fillRect(-2,-20,4,20);
+      }
+      c.beginPath();c.arc(0,0,19,0,tau);c.stroke();oval(c,0,0,6,6,'#ffe2a0');c.restore();
+    }
+    c.fillStyle=gradient(c.createLinearGradient(0,-25,0,15),'#533016','#ffe9a3','#a36323','#27150d');c.fillRect(-68,-24,136,40);
+    for(let i=0;i<14;i++){
+      const x=i*9-62,t=clock-notes[i];
+      oval(c,x+3,-6+15*sin(turn+i*4),2,2,'#4d311f');
+      c.fillStyle=t<.3?'#FFF4D2':gradient(c.createLinearGradient(x,0,x+7,0),'#80693b','#fffcd7','#b39d66');
+      c.fillRect(x,25,7,-23-i*.65+(t<.3?2*cos(t*39)*exp(-8*t):0));
+    }
+    c.fillStyle='#ffffff20';c.fillRect(-140,-22,280,10);c.restore();
+    band(241,32,107,brass);
+    for(const x of [-94,94])oval(c,x,267,3,3,'#754620');
+    c.textAlign='center';c.font='italic bold 21px Georgia,serif';c.fillStyle='#513113';
+    c.fillText('For '+GiftState.value.to,0,285,165);
+    c.save();c.translate(206,222);
+    c.fillStyle=gradient(c.createLinearGradient(0,-5,0,5),'#875421','#ffedaa','#ab7026');c.fillRect(-43,-5,44,10);
+    c.scale(1,.22+.78*abs(cos(turn)));c.strokeStyle='#eabc63';c.lineWidth=8;
+    for(const y of [-16,16]){
+      c.beginPath();c.ellipse(7,y,16,14,0,0,tau);c.stroke();c.lineWidth=2;c.strokeStyle='#fff2b8';c.stroke();
+      c.strokeStyle='#eabc63';c.lineWidth=8;
+    }
+    c.restore();
+  }
+  function draw(c,x,y,s){
+    c.save();c.translate(x,y);c.scale(s,s);
+    oval(c,0,326,230,32,gradient(c.createRadialGradient(0,326,0,0,326,228),'#000e','transparent'));
+    c.save();oval(c,0,0,220,220,gradient(c.createRadialGradient(-40,-23,10,0,0,220),'#132a24','#496659','#749489'));
+    c.clip();forest(c);
+    for(const r of [220,213]){
+      oval(c,0,0,r,r,gradient(c.createRadialGradient(0,0,r*.74,0,0,r),'#e9fffd00','#eaffff09','#eaffff25','#eaffff77'));
+      c.lineWidth=r===220?4:1;c.strokeStyle='#ffffefb3';c.stroke();
+    }
+    glow(c,-126,-132,90,'#ffffff6b');
+    for(const [a,b,w,r] of [[3.55,4.41,13,198],[3.7,4.26,4,183],[.04,.9,5,208],[4.8,5.44,2,216]]){
+      c.beginPath();c.arc(0,0,r,a,b);c.lineCap='round';c.strokeStyle='#fffefabe';c.lineWidth=w;c.stroke();
+    }
+    oval(c,0,153,168,29,gradient(c.createLinearGradient(0,125,0,183),'transparent','#fff5d793','#fffdf4'));
+    c.restore();base(c);c.restore();
+  }
+  function resize(){
+    const d=devicePixelRatio,w=canvas.clientWidth,h=canvas.clientHeight;
+    canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);
+    scale=min(w/492,h/600);cx=w/2;cy=h/2-57*scale;
+    Object.assign(key.style,{left:cx+206*scale+'px',top:cy+222*scale+'px',width:48*scale+'px',height:69*scale+'px'});
+    const bg=$('velvet');bg.width=innerWidth*d;bg.height=innerHeight*d;
+    const b=bg.getContext('2d');b.scale(d,d);velvet(b,innerWidth,innerHeight);dirty=true;
+  }
+  new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resize);resize();
+  function shake(){
+    const now=performance.now();
+    if(now-storm<1200)return;
+    storm=now;MusicBoxAudio.shake();dirty=true;
+  }
+  $('shake').onclick=shake;
+  function wind(){charge=min(100,charge+25);turn+=1.25;MusicBoxAudio.click();dirty=true}
+  for(const button of [key,$('wind')]){
+    button.onpointerdown=e=>{
+      if(e.button!==0)return;
+      button.setPointerCapture(e.pointerId);held=performance.now()+300;wind();
+    };
+    button.onlostpointercapture=()=>held=0;
+    button.onclick=e=>{if(!e.detail)wind()};
+  }
+  canvas.onpointerdown=e=>{
+    canvas.setPointerCapture(e.pointerId);drag=e;vx=vy=0;
+  };
+  canvas.onpointermove=e=>{
+    if(!drag||drag.pointerId!==e.pointerId)return;
+    const dx=e.clientX-drag.clientX,dy=e.clientY-drag.clientY,dt=max(1,e.timeStamp-drag.timeStamp);
+    if(abs(dx)*1000/dt>1400)shake();
+    yaw+=dx*.011;pitch=clamp(pitch+dy*.006,-Math.PI/10,tau*32/360);
+    vx=clamp(dx*.011*16/dt,-.2,.2);vy=clamp(dy*.006*16/dt,-.05,.05);drag=e;dirty=true;
+  };
+  canvas.onlostpointercapture=()=>drag=null;
+  window.addEventListener('keydown',e=>{
+    if(document.querySelector('dialog[open]')||e.target.matches('select,input,textarea'))return;
+    if(e.key==='Escape'){vx=vy=held=0;drag=null}
+    if(['ArrowLeft','ArrowRight'].includes(e.key)){
+      yaw+=e.key==='ArrowLeft'?-.22:.22;dirty=true;e.preventDefault();
+    }
+    if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();if(!e.repeat)wind()}
+  });
+  function frame(now){
+    const dt=clamp((now-last)/1000,0,.1);last=now;clock+=dt;
+    const burst=max(0,1-(now-storm)/1800);
+    if(held&&now>=held){charge=min(100,charge+dt*55);turn+=dt*6}
+    else charge=max(0,charge-dt*1.4);
+    const speed=min(1,charge/10);
+    MusicBoxAudio.tick(speed);
+    if(speed||$('amount').value!=='0%'){
+      const pct=Math.ceil(charge)+'%';
+      if($('amount').value!==pct)$('amount').value=$('level').style.width=pct;
+    }
+    if(!motion.matches){
+      turn+=speed*dt*1.9;
+      if(!drag){
+        yaw+=vx*dt*60+speed*dt*.18;pitch=clamp(pitch+vy*dt*60,-Math.PI/10,tau*32/360);
+        vx*=.94**(dt*60);vy*=.94**(dt*60);
+      }
+      for(const s of snow){
+        s.a+=dt*(.085+burst*7);
+        s.y+=dt*(11+s.size*5-burst*345);
+        if(s.y>166)s.y-=374;if(s.y< -208)s.y+=374;
+      }
+    }
+    if(dirty||!motion.matches){
+      ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);draw(ctx,cx,cy,scale);dirty=false;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return {draw,refresh(){dirty=true},pluck(i){if(!motion.matches)notes[i]=clock}};
+})();
+const WaxLetter=(()=>{
+  const envelope=$('envelope'),letter=$('letter'),foil=$('foil'),seal=$('seal');
+  const wax=seal.getContext('2d'),f=foil.getContext('2d',{willReadFrequently:true});
+  let hold,opening,redeemed=false,previous;
+  function stamp(){
+    wax.clearRect(0,0,300,300);
+    wax.save();wax.translate(150,150);
+    for(let layer=0;layer<3;layer++){
+      wax.beginPath();
+      for(let i=0;i<240;i++){
+        const a=i*tau/240,r=layer?107-layer*5:130+6*sin(7*a)+4*cos(11*a);
+        wax.lineTo(r*cos(a),r*sin(a));
+      }
+      wax.fillStyle=gradient(wax.createLinearGradient(-80,-95,74,114),...(layer===1?
+        ['#590612','#ef7562']:['#ff9381','#b31e29','#821021','#530716']));
+      wax.fill();
+    }
+    wax.strokeStyle='#ffb591';wax.lineWidth=5;
+    for(let i=0;i<6;i++){
+      wax.rotate(tau/6);wax.stroke(new Path2D('M0 0V-82M-24 -44L0 -25L24 -44M-18 -66L0 -51L18 -66'));
+    }
+    wax.restore();
+  }
+  stamp();
+  const sprig=$('sprig').getContext('2d');
+  for(let j=0;j<3;j++){
+    sprig.save();sprig.translate(27,169);sprig.rotate(-.58+j*.34);
+    for(let i=0;i<45;i++){
+      sprig.strokeStyle=['#224734','#627444','#38583b'][i%3];sprig.lineWidth=3;
+      sprig.beginPath();sprig.moveTo(i*4,0);sprig.lineTo(i*4+44,(i%2?1:-1)*(35-i*.55));sprig.stroke();
+    }
+    sprig.restore();
+  }
+  for(const [x,y] of [[89,135],[115,122],[116,151]])oval(sprig,x,y,15,15,gradient(sprig.createRadialGradient(x-5,y-6,0,x,y,16),'#ffc19c','#c62524','#5e1013'));
+  function particles(canvas,gold){
+    if(motion.matches)return;
+    const c=canvas.getContext('2d'),w=canvas.width=canvas.clientWidth,h=canvas.height=canvas.clientHeight;
+    const pieces=Array.from({length:gold?52:20},()=>[random()*330-165,-random()*240,random()*5+2]);
+    const start=performance.now();
+    function animate(now){
+      const t=(now-start)/1000;c.clearRect(0,0,w,h);
+      if(t>=1){if(!gold)canvas.remove();return}
+      for(const [dx,dy,r] of pieces){
+        c.save();c.translate(w/2+t*dx,h/2+t*dy+(gold?90:430)*t*t);c.rotate(t*dx*.06);
+        c.globalAlpha=1-t;c.fillStyle=gold?'#edb234':'#9b1221';
+        if(gold){c.font=(r*3)+'px serif';c.fillText('✦',0,0)}
+        else c.fillRect(-r,-r,r*1.5,r);
+        c.restore();
+      }
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  }
+  function open(){
+    if(opening||letter.open)return;
+    MusicBoxAudio.crack();
+    wax.save();wax.translate(150,150);wax.strokeStyle='#40020b';wax.lineWidth=6;
+    for(let i=0;i<6;i++){
+      wax.rotate(.8+random()*.5);wax.stroke(new Path2D('M0 0L-12 44L8 64L-14 124'));
+    }
+    wax.restore();
+    if(!motion.matches){
+      const chips=document.createElement('canvas'),r=seal.getBoundingClientRect();
+      chips.style.cssText='position:fixed;pointer-events:none;width:400px;height:500px;left:'+(r.left+r.width/2-200)+'px;top:'+(r.top+r.height/2-250)+'px';
+      document.body.append(chips);particles(chips,false);
+    }
+    envelope.classList.add('opening');
+    opening=setTimeout(()=>{
+      opening=null;
+      if($('drawer').open){envelope.classList.remove('opening');stamp();return}
+      MusicBoxAudio.paper();letter.showModal();letter.scrollTop=0;
+      if(!redeemed&&!foil.dataset.ready)coat();
+    },motion.matches?0:510);
+  }
+  envelope.onpointerdown=e=>{
+    if(e.button===0){envelope.setPointerCapture(e.pointerId);hold=setTimeout(open,450)}
+  };
+  envelope.onlostpointercapture=envelope.onpointerup=envelope.onpointercancel=()=>clearTimeout(hold);
+  envelope.onclick=open;
+  letter.onclose=()=>{envelope.classList.remove('opening');stamp()};
+  function coat(){
+    foil.width=foil.clientWidth*2;foil.height=foil.clientHeight*2;
+    const w=foil.width,h=foil.height;
+    f.fillStyle=gradient(f.createLinearGradient(0,0,w,h),'#98632a','#ffe7a2','#bc8234','#ffe9ae','#b97e31');f.fillRect(0,0,w,h);
+    for(let i=0;i<6000;i++){
+      f.fillStyle=i%2?'#ffffff32':'#80481025';f.fillRect(random()*w,random()*h,random()*110,1);
+    }
+    f.fillStyle='#68421a';f.textAlign='center';f.font='bold 34px serif';f.fillText('✧   刮开惊喜   ✧',w/2,h/2+11);
+    foil.dataset.ready='1';
+  }
+  function reveal(){
+    if(redeemed)return;
+    redeemed=true;letter.classList.add('redeemed');$('secret').setAttribute('aria-hidden','false');
+    $('reveal').hidden=true;MusicBoxAudio.sparkle();particles($('dust'),true);
+  }
+  $('reveal').onclick=reveal;
+  function scratch(e){
+    if(!foil.hasPointerCapture(e.pointerId)||redeemed)return;
+    const b=foil.getBoundingClientRect(),x=(e.clientX-b.left)*foil.width/b.width,y=(e.clientY-b.top)*foil.height/b.height;
+    f.save();f.globalCompositeOperation='destination-out';f.lineCap='round';f.lineWidth=84;
+    f.beginPath();f.moveTo(...(previous||[x,y]));f.lineTo(x,y);f.stroke();f.restore();previous=[x,y];
+    const data=f.getImageData(0,0,foil.width,foil.height).data;
+    let erased=0;
+    for(let i=3;i<data.length;i+=4)if(data[i]<128)erased++;
+    if(erased>=data.length*.45/4)reveal();
+  }
+  foil.onpointerdown=e=>{previous=null;foil.setPointerCapture(e.pointerId);scratch(e)};
+  foil.onpointermove=scratch;
+  function reset(){
+    clearTimeout(hold);clearTimeout(opening);opening=null;
+    letter.close();envelope.classList.remove('opening');stamp();
+    redeemed=false;letter.classList.remove('redeemed');$('secret').setAttribute('aria-hidden','true');
+    $('reveal').hidden=false;delete foil.dataset.ready;
+  }
+  return {reset};
+})();
+
+const CardExporter=(()=>{
+  const toast=document.createElement('div');
+  toast.setAttribute('role','status');toast.hidden=true;
+  toast.style.cssText='position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#fff2ce;color:#312311;padding:12px 20px;border-radius:30px;text-align:center';
+  document.body.append(toast);
+  let timer;
+  function notify(text){
+    clearTimeout(timer);toast.textContent=text;toast.hidden=false;timer=setTimeout(()=>toast.hidden=true,2600);
+  }
+  function download(){
+    const card=document.createElement('canvas');card.width=1200;card.height=1600;
+    const c=card.getContext('2d'),gift=GiftState.value;
+    c.scale(2,2);velvet(c,600,800);
+    c.strokeStyle=gradient(c.createLinearGradient(0,0,600,800),'#bc8a43','#fff2ba','#92622c','#f5dc92');
+    for(const i of [19,25]){
+      c.lineWidth=i===19?2:.65;c.strokeRect(i,i,600-i*2,800-i*2);
+    }
+    c.textAlign='center';c.fillStyle='#ffdfa0';c.font='italic 42px Baskerville,Georgia,serif';
+    c.fillText('Merry Christmas',300,80);
+    SnowGlobe3D.draw(c,300,255,.69);
+    c.font='bold 20px serif';c.fillText('亲爱的 '+gift.to+'，',300,520,485);
+    c.font='16px serif';c.fillStyle='#fff1d4';
+    const lines=[];let line='';
+    for(const ch of gift.msg.replace(/\n{2,}/g,'\n')){
+      if(ch==='\n'||c.measureText(line+ch).width>486){lines.push(line);line=''}
+      if(ch!=='\n')line+=ch;
+    }
+    lines.push(line);
+    if(lines.length>7){
+      lines.length=0;const chars=Array.from(gift.msg.replace(/\n/g,' '));
+      while(chars.length)lines.push(chars.splice(0,28).join(''));
+    }
+    lines.forEach((line,i)=>c.fillText(line,300,592+(i-(lines.length-1)/2)*19,490));
+    c.font='italic 18px serif';c.fillText('— '+gift.from,300,680,475);
+    c.beginPath();c.roundRect(76,698,448,38,19);c.stroke();
+    c.fillStyle='#f7d896';c.font='bold 16px serif';c.fillText('✧  专属礼券 · '+gift.voucher+'  ✧',300,723,420);
+    c.font='13px monospace';c.fillText(date,300,759);
+    card.toBlob(blob=>{
+      if(!blob)return notify('导出失败，请重试');
+      const a=document.createElement('a');a.download='christmas-gift-'+gift.to+'.png';
+      a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+      notify('纪念卡已生成 · 正在下载 PNG');
+    });
+  }
+  $('export').onclick=download;
+  return {download};
+})();
+</script>
+</body>
+</html>
